@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  html, body, #root { height: 100%; }
+
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background-color: #0f1a0a;            /* dark forest */
+    color: #f3f0e6;
+    overflow-x: hidden;
+  }
+
+  /* Bebas Neue is already an all-caps display face — bake it in for headings */
+  h1, h2, h3, h4 {
+    font-family: 'Bebas Neue', 'Anton', 'Oswald', Impact, system-ui, sans-serif;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    font-weight: 400;
+  }
+
+  ::selection {
+    background: #e63030;
+    color: #fff;
+  }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #070b04; }
+  ::-webkit-scrollbar-thumb {
+    background: #262d18;
+    border: 2px solid #070b04;
+  }
+  ::-webkit-scrollbar-thumb:hover { background: #444a2a; }
+}
+
+@layer components {
+  /* --------------- BUTTONS (sharp corners, uppercase) --------------- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5
+           font-medium uppercase tracking-marquee text-sm
+           transition-all duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed;
+    /* explicitly no border-radius */
+    border-radius: 0;
+  }
+  .btn-primary {
+    @apply btn bg-red-500 text-white hover:bg-red-400
+           shadow-[0_4px_0_0_#7a1313]
+           hover:translate-y-[1px] hover:shadow-[0_3px_0_0_#7a1313]
+           active:translate-y-[3px] active:shadow-none;
+  }
+  .btn-ghost {
+    @apply btn bg-ink-800 text-cream border border-ink-700
+           hover:bg-ink-700 hover:border-ink-600;
+  }
+  .btn-outline {
+    @apply btn border border-ink-600 text-cream hover:border-red-500 hover:text-red-400;
+  }
+  .btn-danger {
+    @apply btn bg-transparent text-red-400 border border-red-700/60
+           hover:bg-red-500 hover:text-white hover:border-red-500;
+  }
+
+  /* --------------- INPUTS (near-sharp) --------------- */
+  .input {
+    @apply w-full bg-ink-850 border border-ink-700 px-4 py-2.5
+           text-cream placeholder:text-cream/40 focus:outline-none
+           focus:border-red-500 focus:ring-1 focus:ring-red-500/30 transition;
+    border-radius: 2px;
+  }
+
+  /* --------------- SURFACES --------------- */
+  .card {
+    @apply bg-ink-850/80 border border-ink-700 backdrop-blur-sm;
+    border-radius: 2px;
+  }
+
+  /* --------------- BADGES / PILLS --------------- */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 text-[10px] font-semibold uppercase tracking-marquee
+           bg-ink-700 text-cream/80 border border-ink-600;
+    border-radius: 2px;
+  }
+  .badge-red {
+    @apply inline-flex items-center px-2 py-0.5 text-[10px] font-bold uppercase tracking-marquee
+           bg-red-500 text-white;
+    border-radius: 2px;
+  }
+
+  /* --------------- LOADING --------------- */
+  .skeleton {
+    @apply bg-gradient-to-r from-ink-800 via-ink-700 to-ink-800 bg-[length:1000px_100%]
+           animate-shimmer;
+    border-radius: 2px;
+  }
+
+  /* --------------- MARQUEE-STYLE DIVIDER --------------- */
+  .marquee-rule {
+    @apply h-px w-full bg-gradient-to-r from-transparent via-red-500/40 to-transparent;
+  }
+  .section-title {
+    @apply font-display text-3xl md:text-4xl tracking-marquee text-cream;
+  }
+  .section-title::before {
+    content: "■  ";
+    color: #e63030;
+  }
+}
+
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.text-balance { text-wrap: balance; }
+
+/* CRT-style scanline overlay you can opt into with `.scanlines` */
+.scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255,255,255,0.02) 0px,
+    rgba(255,255,255,0.02) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+}

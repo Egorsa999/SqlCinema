@@ -1,2 +1,15 @@
 .idea
 .DS_Store
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.env
+
+# node
+node_modules/
+dist/
+
+# build artifacts
+src.tar

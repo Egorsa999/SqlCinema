@@ -1,0 +1,71 @@
+name: sqlcinema
+
+services:
+  # ---------------- PostgreSQL ----------------
+  db:
+    image: postgres:15-alpine
+    container_name: sqlcinema-db
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-sqlcinema}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sqlcinema}
+      POSTGRES_DB:       ${POSTGRES_DB:-sqlcinema}
+    # create.sql is mounted into the Postgres init dir; it runs once
+    # on first start (when the data volume is empty).
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./create.sql:/docker-entrypoint-initdb.d/01-create.sql:ro
+    networks:
+      - sqlcinema-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sqlcinema} -d ${POSTGRES_DB:-sqlcinema}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+  # ---------------- FastAPI backend ----------------
+  backend:
+    build:
+      context: ./backend
+    container_name: sqlcinema-backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sqlcinema}:${POSTGRES_PASSWORD:-sqlcinema}@db:5432/${POSTGRES_DB:-sqlcinema}
+      SECRET_KEY:   ${SECRET_KEY:-change-me-in-production-this-is-a-demo-key-only}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-1440}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:8000}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    networks:
+      - sqlcinema-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8000/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  # ---------------- React frontend (built + served by nginx) ----------------
+  frontend:
+    build:
+      context: ./frontend
+    container_name: sqlcinema-frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    networks:
+      - sqlcinema-net
+    restart: unless-stopped
+
+volumes:
+  db_data:
+
+networks:
+  sqlcinema-net:
+    driver: bridge
