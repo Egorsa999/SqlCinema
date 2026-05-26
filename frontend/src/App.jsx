@@ -10,6 +10,7 @@ import ContentDetail from './pages/ContentDetail.jsx'
 import Watch from './pages/Watch.jsx'
 import Profiles from './pages/Profiles.jsx'
 import Account from './pages/Account.jsx'
+import Watchlist from './pages/Watchlist.jsx'
 import Login from './pages/Login.jsx'
 import Register from './pages/Register.jsx'
 
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/watch/:episodeId" element={<Watch />} />
           <Route path="/profiles" element={<Profiles />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/watchlist" element={<Watchlist />} />
         </Route>
 
         <Route element={<AdminRoute />}>

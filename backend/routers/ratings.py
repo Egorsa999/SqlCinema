@@ -18,6 +18,16 @@ def _ensure_profile_owned_by(user_id: int, profile_id: int) -> dict:
     return profile
 
 
+@router.get("/ratings/{profile_id}/{content_id}")
+def get_rating(profile_id: int, content_id: int, user: dict = Depends(get_current_user)):
+    _ensure_profile_owned_by(user["user_id"], profile_id)
+    row = fetch_one(
+        "SELECT rating_id, profile_id, content_id, score, created_at FROM ratings WHERE profile_id = %s AND content_id = %s",
+        (profile_id, content_id),
+    )
+    return row or {}
+
+
 @router.post("/ratings/{profile_id}/{content_id}")
 def upsert_rating(
     profile_id: int,

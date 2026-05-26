@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Trash2, Edit2, X, Save, Shield } from 'lucide-react'
-import api from '../../api.js'
+import api, { apiError } from '../../api.js'
 
 export default function AdminUsers() {
   const [data, setData] = useState({ items: [], total: 0 })
@@ -43,7 +43,7 @@ export default function AdminUsers() {
       await api.delete(`/admin/users/${u.user_id}`)
       load()
     } catch (e) {
-      alert(e.response?.data?.detail || 'Delete failed')
+      alert(apiError(e, 'Delete failed'))
     }
   }
 

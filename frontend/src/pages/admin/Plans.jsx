@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Plus, X, Save, Archive } from 'lucide-react'
-import api from '../../api.js'
+import { Plus, X, Save, Archive, AlertCircle } from 'lucide-react'
+import api, { apiError } from '../../api.js'
 
 const empty = { plan_name: '', price: 9.99, max_resolution: '1080p', max_screens: 2, valid_from: '', valid_to: '' }
 
 export default function AdminPlans() {
   const [plans, setPlans] = useState([])
   const [creating, setCreating] = useState(null)
+  const [saveError, setSaveError] = useState('')
 
   const load = async () => {
     const { data } = await api.get('/admin/plans')
@@ -23,7 +24,7 @@ export default function AdminPlans() {
       setCreating(null)
       load()
     } catch (e) {
-      alert(e.response?.data?.detail || 'Save failed')
+      setSaveError(apiError(e, 'Save failed'))
     }
   }
 
@@ -69,8 +70,13 @@ export default function AdminPlans() {
           <div className="card max-w-lg w-full p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-display text-2xl">New plan</h2>
-              <button onClick={() => setCreating(null)} className="p-1 hover:text-red-400"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setCreating(null); setSaveError('') }} className="p-1 hover:text-red-400"><X className="w-5 h-5" /></button>
             </div>
+            {saveError && (
+              <div className="mb-3 flex items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" /> {saveError}
+              </div>
+            )}
             <div className="space-y-3">
               <div>
                 <label className="text-xs uppercase text-cream/50">Name</label>

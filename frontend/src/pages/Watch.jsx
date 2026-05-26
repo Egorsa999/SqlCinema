@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft } from 'lucide-react'
-import api from '../api.js'
+import { ChevronLeft, AlertCircle } from 'lucide-react'
+import api, { apiError } from '../api.js'
 import { useAuth } from '../store.js'
 import VideoPlayer from '../components/VideoPlayer.jsx'
 
@@ -38,7 +38,7 @@ export default function Watch() {
         is_completed: done,
       })
     } catch (e) {
-      setError(e.response?.data?.detail || 'Failed to save progress')
+      setError(apiError(e, 'Failed to save watch progress.'))
     }
   }, [profile, episodeId])
 
@@ -114,7 +114,11 @@ export default function Watch() {
         </div>
       )}
 
-      {error && <div className="mt-4 text-sm text-red-400">{error}</div>}
+      {error && (
+        <div className="mt-4 flex items-center gap-2 text-sm text-red-300 px-3 py-2 bg-red-500/10 border border-red-500/30">
+          <AlertCircle className="w-4 h-4 flex-shrink-0" /> {error}
+        </div>
+      )}
     </div>
   )
 }

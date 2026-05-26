@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Play, Database, Table } from 'lucide-react'
-import api from '../../api.js'
+import api, { apiError } from '../../api.js'
 
 export default function AdminDbViewer() {
   const [meta, setMeta] = useState({ tables: [], views: [] })
@@ -33,7 +33,7 @@ export default function AdminDbViewer() {
       const { data } = await api.post('/admin/db/query', { query })
       setQueryResult(data)
     } catch (e) {
-      setQueryError(e.response?.data?.detail || 'Query failed')
+      setQueryError(apiError(e, 'Query failed'))
     }
   }
 

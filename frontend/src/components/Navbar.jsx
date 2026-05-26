@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Film, User, LogOut, Shield, Users as UsersIcon } from 'lucide-react'
+import { Film, User, LogOut, Shield, Users as UsersIcon, Bookmark } from 'lucide-react'
 import { useAuth } from '../store.js'
 import SearchBar from './SearchBar.jsx'
 
@@ -43,6 +43,11 @@ export default function Navbar() {
         <nav className="hidden md:flex items-center gap-6">
           <NavLink to="/" end className={linkCls}>Home</NavLink>
           <NavLink to="/browse" className={linkCls}>Browse</NavLink>
+          <NavLink to="/watchlist" className={linkCls}>
+            <span className="inline-flex items-center gap-1.5">
+              <Bookmark className="w-4 h-4" /> My List
+            </span>
+          </NavLink>
           <NavLink to="/account" className={linkCls}>Account</NavLink>
           {isAdmin() && (
             <NavLink to="/admin" className={linkCls}>
@@ -76,6 +81,12 @@ export default function Navbar() {
                 <div className="text-sm font-medium">{user?.name} {user?.surname}</div>
                 <div className="text-xs text-cream/50">{user?.email}</div>
               </div>
+              <button
+                className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-ink-700 rounded-sm"
+                onClick={() => { setMenu(false); navigate('/watchlist') }}
+              >
+                <Bookmark className="w-4 h-4" /> My List
+              </button>
               <button
                 className="w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-ink-700 rounded-sm"
                 onClick={() => { setMenu(false); navigate('/profiles') }}

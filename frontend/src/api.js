@@ -25,4 +25,21 @@ api.interceptors.response.use(
   }
 )
 
+/**
+ * Safely extract a human-readable error message from any Axios error.
+ * FastAPI can return `detail` as a string OR as a Pydantic validation array
+ * like [{loc, msg, type}, ...]. Both cases are normalised to a plain string.
+ */
+export function apiError(err, fallback = 'Something went wrong. Please try again.') {
+  const detail = err?.response?.data?.detail
+  if (!detail) return fallback
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail)) {
+    return detail
+      .map((e) => (typeof e === 'string' ? e : e?.msg ?? JSON.stringify(e)))
+      .join(' · ')
+  }
+  return fallback
+}
+
 export default api

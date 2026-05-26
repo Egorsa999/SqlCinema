@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Plus, Trash2, Edit2, X, Save, Layers } from 'lucide-react'
-import api from '../../api.js'
+import { Plus, Trash2, Edit2, X, Save, Layers, AlertCircle } from 'lucide-react'
+import api, { apiError } from '../../api.js'
 
 const AGE_RATINGS = ['G', 'PG', 'PG-13', 'R', 'NC-17', 'TV-Y', 'TV-G', 'TV-PG', 'TV-14', 'TV-MA']
 
@@ -15,6 +15,7 @@ export default function AdminContent() {
   const [q, setQ] = useState('')
   const [genres, setGenres] = useState([])
   const [editing, setEditing] = useState(null)
+  const [editError, setEditError] = useState('')
 
   const load = async (query = q) => {
     const { data } = await api.get('/admin/content', { params: { q: query || undefined, limit: 100 } })
@@ -39,14 +40,18 @@ export default function AdminContent() {
       setEditing(null)
       load()
     } catch (e) {
-      alert(e.response?.data?.detail || 'Save failed')
+      setEditError(apiError(e, 'Save failed'))
     }
   }
 
   const remove = async (c) => {
     if (!confirm(`Delete "${c.title}"?`)) return
-    await api.delete(`/admin/content/${c.content_id}`)
-    load()
+    try {
+      await api.delete(`/admin/content/${c.content_id}`)
+      load()
+    } catch (e) {
+      alert(apiError(e, 'Delete failed'))
+    }
   }
 
   const addSeason = async (c) => {
@@ -56,7 +61,7 @@ export default function AdminContent() {
       await api.post(`/admin/content/${c.content_id}/season`, null, { params: { episodes_amount: Number(n) } })
       load()
     } catch (e) {
-      alert(e.response?.data?.detail || 'Failed')
+      alert(apiError(e, 'Failed to add season'))
     }
   }
 
@@ -136,8 +141,13 @@ export default function AdminContent() {
               <h2 className="font-display text-2xl">
                 {editing.content_id ? `Edit #${editing.content_id}` : 'New content'}
               </h2>
-              <button onClick={() => setEditing(null)} className="p-1 hover:text-red-400"><X className="w-5 h-5" /></button>
+              <button onClick={() => { setEditing(null); setEditError('') }} className="p-1 hover:text-red-400"><X className="w-5 h-5" /></button>
             </div>
+            {editError && (
+              <div className="mb-3 flex items-center gap-2 px-3 py-2 bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" /> {editError}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-3">
               <div className="col-span-2">

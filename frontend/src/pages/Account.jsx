@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Check } from 'lucide-react'
-import api from '../api.js'
+import { Check, AlertCircle, Loader2 } from 'lucide-react'
+import api, { apiError } from '../api.js'
 import { useAuth } from '../store.js'
 
 export default function Account() {
@@ -33,7 +33,7 @@ export default function Account() {
       })
       await load()
     } catch (e) {
-      setError(e.response?.data?.detail || 'Payment failed')
+      setError(apiError(e, 'Payment failed. Please try again.'))
     } finally {
       setBuying(null)
     }
@@ -90,7 +90,12 @@ export default function Account() {
         <h2 className="font-display text-3xl tracking-marquee mb-4 flex items-center gap-2">
           <span className="inline-block w-2 h-6 bg-red-500" /> Plans
         </h2>
-        {error && <div className="text-sm text-red-400 mb-3">{error}</div>}
+        {error && (
+          <div className="mb-4 flex items-start gap-2 px-3 py-2.5 bg-red-500/10 border border-red-500/40 text-red-300 text-sm">
+            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
         <div className="grid sm:grid-cols-3 gap-4">
           {plans.map((p) => {
             const isCurrent = current?.plan_id === p.plan_id

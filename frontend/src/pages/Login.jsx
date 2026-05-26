@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Film } from 'lucide-react'
-import api from '../api.js'
+import { Film, AlertCircle } from 'lucide-react'
+import api, { apiError } from '../api.js'
 import { useAuth } from '../store.js'
 
 export default function Login() {
@@ -22,7 +22,7 @@ export default function Login() {
       const to = location.state?.from?.pathname || '/profiles'
       navigate(to, { replace: true })
     } catch (err) {
-      setError(err.response?.data?.detail || 'Login failed')
+      setError(apiError(err, 'Login failed. Please check your credentials.'))
     } finally {
       setLoading(false)
     }
@@ -63,7 +63,12 @@ export default function Login() {
               className="input"
             />
           </div>
-          {error && <div className="text-sm text-red-400">{error}</div>}
+          {error && (
+            <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/10 border border-red-500/40 text-red-300 text-sm">
+              <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
           <button type="submit" disabled={loading} className="btn-primary w-full">
             {loading ? 'Signing in...' : 'Sign in'}
           </button>
